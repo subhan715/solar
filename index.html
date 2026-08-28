@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ringline CRM</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+  }
+  .mono { font-family: Consolas, "Courier New", monospace; }
+  button { cursor: pointer; font-family: inherit; }
+  input, select, textarea { font-family: inherit; font-size: 14px; }
+  a { text-decoration: none; }
+
+  .center-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; }
+  .max-w { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+  .row { display: flex; align-items: center; }
+  .row-between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .gap-1 { gap: 6px; } .gap-2 { gap: 10px; } .gap-3 { gap: 14px; }
+  .stack > * + * { margin-top: 10px; }
+  .hidden { display: none !important; }
+  .flex-wrap { flex-wrap: wrap; }
+
+  .topbar { background: #0f172a; color: white; }
+  .topbar-inner { max-width: 1100px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .logo-box { width: 32px; height: 32px; border-radius: 8px; background: #1e293b; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+  .brand { font-weight: 800; }
+  .subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+  .btn { border: none; border-radius: 8px; font-weight: 700; padding: 9px 16px; font-size: 14px; transition: background .15s; }
+  .btn-primary { background: #0f172a; color: white; }
+  .btn-primary:hover { background: #1e293b; }
+  .btn-ghost { background: transparent; color: #64748b; }
+  .btn-ghost:hover { background: #f1f5f9; }
+  .btn-ghost-dark { background: transparent; color: #cbd5e1; }
+  .btn-ghost-dark:hover { background: #1e293b; color: white; }
+  .btn-amber { background: #fef3c7; color: #92400e; }
+  .btn-amber:hover { background: #fde68a; }
+  .btn-blue { background: #dbeafe; color: #1e40af; }
+  .btn-blue:hover { background: #bfdbfe; }
+  .btn-gray { background: #f1f5f9; color: #64748b; }
+  .btn-gray:hover { background: #e2e8f0; }
+  .btn-sm { padding: 7px 12px; font-size: 13px; }
+  .btn-full { width: 100%; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  .label { display: block; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: .03em; margin-bottom: 5px; }
+  .input {
+    width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px;
+    outline: none; background: white; color: #1e293b;
+  }
+  .input:focus { border-color: #0f172a; box-shadow: 0 0 0 2px rgba(15,23,42,.15); }
+  .error-text { color: #dc2626; font-size: 13px; margin: 4px 0; }
+  .hint-text { color: #94a3b8; font-size: 12px; margin-top: 4px; }
+  .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: #374151; }
+  .checkbox-row input { width: 16px; height: 16px; }
+
+  .login-wrap { width: 100%; max-width: 380px; }
+  .login-logo { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 28px; }
+  .login-logo .brand { font-size: 20px; }
+  .card { background: white; border-radius: 16px; border: 1px solid #e2e8f0; overflow: hidden; }
+  .card-shadow { box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .tabs-2 { display: grid; grid-template-columns: 1fr 1fr; }
+  .tab-btn { padding: 12px; font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; border: none; background: white; color: #94a3b8; }
+  .tab-btn.active { background: #0f172a; color: white; }
+  .card-body { padding: 22px; }
+
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 22px; }
+  .stat-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+  .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #94a3b8; }
+  .stat-value { font-size: 24px; font-weight: 800; margin-top: 4px; }
+
+  .pill-tabs { display: inline-flex; gap: 4px; background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 4px; margin-bottom: 18px; }
+  .pill-tab { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 700; background: transparent; border: none; color: #64748b; }
+  .pill-tab.active { background: #0f172a; color: white; }
+  .pill-tab:not(.active):hover { background: #f1f5f9; }
+
+  .lead-card { background: white; border-radius: 12px; border: 1px solid #e2e8f0; display: flex; overflow: hidden; }
+  .lead-card.overdue { border-color: #fecaca; }
+  .lead-card.urgent { box-shadow: 0 0 0 2px #fbbf24; }
+  .lead-card.visit-today { box-shadow: 0 0 0 2px #60a5fa; }
+  .lead-tab { width: 6px; flex-shrink: 0; }
+  .tab-new { background: #9ca3af; } .tab-followup { background: #f59e0b; }
+  .tab-won { background: #10b981; } .tab-lost { background: #d1d5db; }
+  .lead-body { flex: 1; padding: 16px; }
+  .lead-title { font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; gap: 6px; }
+  .lead-meta { font-size: 13px; color: #64748b; margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .lead-notes { font-size: 13px; color: #475569; margin-top: 8px; white-space: pre-wrap; }
+  .lead-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; align-items: center; }
+
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; display: inline-flex; align-items: center; gap: 4px; }
+  .badge-amber { background: #fef3c7; color: #92400e; }
+  .badge-gray { background: #f1f5f9; color: #64748b; }
+  .badge-red { background: #fee2e2; color: #b91c1c; }
+  .badge-green { background: #d1fae5; color: #065f46; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
+  .badge-mono { font-family: Consolas, monospace; font-size: 12px; padding: 5px 9px; border-radius: 6px; font-weight: 700; }
+
+  .status-select { font-size: 13px; font-weight: 700; border-radius: 8px; padding: 6px 10px; border: 1px solid transparent; outline: none; }
+  .status-New { background: #f1f5f9; color: #374151; }
+  .status-Follow-up { background: #fef9ec; color: #92400e; }
+  .status-Won { background: #ecfdf5; color: #065f46; }
+  .status-Lost { background: #f1f5f9; color: #6b7280; }
+  .freq-select { font-size: 13px; font-weight: 600; border-radius: 8px; padding: 6px 10px; border: 1px solid #e2e8f0; outline: none; background: white; color: #475569; }
+
+  .empty-state { text-align: center; padding: 50px 10px; color: #94a3b8; }
+
+  .emp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 640px) { .emp-grid { grid-template-columns: 1fr; } .stat-grid { grid-template-columns: 1fr; } }
+  .emp-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+  .modal-box { background: white; border-radius: 14px; padding: 20px; width: 100%; max-width: 340px; }
+
+  .form-card { background: white; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: end; }
+  @media (max-width: 640px) { .form-grid, .form-grid-3 { grid-template-columns: 1fr; } }
+  .inline-visit-form { background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 10px; padding: 12px; margin-top: 10px; }
+  .sync-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block; margin-right: 6px; }
+  .sync-dot.offline { background: #ef4444; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div class="center-screen"><div style="color:#94a3b8;">Connecting…</div></div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore, collection, doc, setDoc, updateDoc, deleteDoc,
+  onSnapshot, writeBatch, enableIndexedDbPersistence
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* =====================================================================
+   PASTE YOUR FIREBASE CONFIG HERE (from Firebase Console > Project
+   Settings > General > Your apps > SDK setup and configuration)
+===================================================================== */
+const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+  messagingSenderId: "PASTE_YOUR_SENDER_ID",
+  appId: "PASTE_YOUR_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+/* ============================= DATA HELPERS ============================= */
+
+const STATUSES = ["New", "Follow-up", "Won", "Lost"];
+const STATUS_TAB_CLASS = { "New": "tab-new", "Follow-up": "tab-followup", "Won": "tab-won", "Lost": "tab-lost" };
+const FREQUENCIES = ["daily", "weekly", "monthly", "yearly"];
+const FREQUENCY_LABELS = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" };
+const FREQUENCY_DAYS = { daily: 1, weekly: 7, monthly: 30, yearly: 365 };
+
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function daysSince(dateStr) {
+  if (!dateStr) return null;
+  const then = new Date(dateStr + "T00:00:00");
+  const now = new Date(todayStr() + "T00:00:00");
+  return Math.round((now - then) / 86400000);
+}
+function getFrequency(lead) { return lead.followUpFrequency || "daily"; }
+function needsCallToday(lead) {
+  if (lead.status === "Won") return false;
+  const interval = FREQUENCY_DAYS[getFrequency(lead)] || 1;
+  const d = daysSince(lead.lastCallDate);
+  return d === null || d >= interval;
+}
+function getVisit(lead) { return lead.visit || { enabled: false, date: "", locationLink: "" }; }
+function isVisitToday(lead) {
+  const v = getVisit(lead);
+  return v.enabled && v.date === todayStr();
+}
+function getBossNotes(lead) { return lead.bossNotes || []; }
+function formatNoteWhen(iso) {
+  try { return new Date(iso).toLocaleString(); } catch (e) { return ""; }
+}
+function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+function esc(s) {
+  if (s === null || s === undefined) return "";
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function downloadJSON(filename, dataObj) {
+  const blob = new Blob([JSON.stringify(dataObj, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============================= STATE (synced from Firestore) ============================= */
+
+let EMPLOYEES = [];
+let LEADS = [];
+let BOSS_PASSWORD = "boss123";
+let SESSION = null;
+let CONNECTED = false;
+let READY = false;
+
+let UI = {
+  loginTab: "employee",
+  loginError: "",
+  bossTab: "leads",
+  empFilter: "all",
+  statusFilter: "all",
+  bossSearch: "",
+  employeeSearch: "",
+  showAddEmployee: false,
+  showAddLeadForm: false,
+  editingLeadId: null,
+  editingVisitId: null,
+  editingNoteId: null,
+  showPasswordModal: false,
+};
+
+/* ============================= FIRESTORE WIRING ============================= */
+
+const employeesCol = collection(db, "employees");
+const leadsCol = collection(db, "leads");
+const bossDocRef = doc(db, "meta", "boss");
+
+function maybeRender() {
+  const activeTag = document.activeElement && document.activeElement.tagName;
+  const userTyping = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
+  if (!userTyping) render();
+}
+
+onSnapshot(employeesCol, (snap) => {
+  EMPLOYEES = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  READY = true;
+  CONNECTED = true;
+  maybeRender();
+}, (err) => { console.error("employees listener error", err); CONNECTED = false; render(); });
+
+onSnapshot(leadsCol, (snap) => {
+  LEADS = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  READY = true;
+  CONNECTED = true;
+  maybeRender();
+}, (err) => { console.error("leads listener error", err); CONNECTED = false; render(); });
+
+onSnapshot(bossDocRef, (snap) => {
+  if (snap.exists() && snap.data().bossPassword) BOSS_PASSWORD = snap.data().bossPassword;
+  else setDoc(bossDocRef, { bossPassword: BOSS_PASSWORD }).catch(e => console.error(e));
+  maybeRender();
+}, (err) => { console.error("boss doc listener error", err); });
+
+async function addEmployeeRemote(name, username, password) {
+  const id = uid();
+  await setDoc(doc(db, "employees", id), { name, username, password });
+}
+async function addLeadRemote(employeeId, form) {
+  const id = uid();
+  await setDoc(doc(db, "leads", id), {
+    employeeId, businessName: form.businessName, city: form.city, phone: form.phone,
+    notes: form.notes, status: "New", urgent: !!form.urgent, lastCallDate: null,
+    createdAt: todayStr(), followUpFrequency: form.followUpFrequency || "daily",
+    visit: { enabled: false, date: "", locationLink: "" },
+    bossNotes: [],
+  });
+}
+async function updateLeadRemote(id, patch) {
+  await updateDoc(doc(db, "leads", id), patch);
+}
+async function setBossPasswordRemote(pwd) {
+  await setDoc(bossDocRef, { bossPassword: pwd });
+}
+async function restoreBackupRemote(backup) {
+  const batch = writeBatch(db);
+  const existingEmpIds = new Set(EMPLOYEES.map(e => e.id));
+  const backupEmpIds = new Set((backup.employees || []).map(e => e.id));
+  existingEmpIds.forEach(id => { if (!backupEmpIds.has(id)) batch.delete(doc(db, "employees", id)); });
+  (backup.employees || []).forEach(emp => {
+    const { id, ...rest } = emp;
+    batch.set(doc(db, "employees", id || uid()), rest);
+  });
+  const existingLeadIds = new Set(LEADS.map(l => l.id));
+  const backupLeadIds = new Set((backup.leads || []).map(l => l.id));
+  existingLeadIds.forEach(id => { if (!backupLeadIds.has(id)) batch.delete(doc(db, "leads", id)); });
+  (backup.leads || []).forEach(lead => {
+    const { id, ...rest } = lead;
+    batch.set(doc(db, "leads", id || uid()), rest);
+  });
+  batch.set(bossDocRef, { bossPassword: backup.bossPassword || BOSS_PASSWORD });
+  await batch.commit();
+}
+
+/* ============================= RENDER DISPATCH ============================= */
+
+function render() {
+  const root = document.getElementById("root");
+  if (!READY) {
+    root.innerHTML = `<div class="center-screen"><div style="color:#94a3b8;">Connecting…</div></div>`;
+    return;
+  }
+  if (!SESSION) root.innerHTML = loginScreenHTML();
+  else if (SESSION.role === "boss") root.innerHTML = bossDashboardHTML();
+  else root.innerHTML = employeeDashboardHTML();
+}
+
+/* ============================= LOGIN SCREEN ============================= */
+
+function loginScreenHTML() {
+  const empOptions = EMPLOYEES.map(e => `<option value="${esc(e.id)}">${esc(e.name)}</option>`).join("");
+  return `
+  <div class="center-screen">
+    <div class="login-wrap">
+      <div class="login-logo">
+        <div class="logo-box">📞</div>
+        <span class="brand">Ringline</span>
+      </div>
+      <div class="card card-shadow">
+        <div class="tabs-2">
+          <button class="tab-btn ${UI.loginTab === "employee" ? "active" : ""}" data-action="set-login-tab" data-tab="employee">Employee</button>
+          <button class="tab-btn ${UI.loginTab === "boss" ? "active" : ""}" data-action="set-login-tab" data-tab="boss">Boss</button>
+        </div>
+        <div class="card-body">
+          ${UI.loginTab === "boss" ? `
+            <form id="bossLoginForm" class="stack">
+              <label class="label">Boss password</label>
+              <input class="input" type="password" id="bossPasswordInput" autofocus />
+              ${UI.loginError ? `<p class="error-text">${esc(UI.loginError)}</p>` : ""}
+              <button type="submit" class="btn btn-primary btn-full">Log in</button>
+              <p class="hint-text">First time? Default password is boss123 — change it after logging in.</p>
+            </form>
+          ` : `
+            <form id="employeeLoginForm" class="stack">
+              <label class="label">Your name</label>
+              <select class="input" id="employeeSelect">
+                <option value="">Select…</option>
+                ${empOptions}
+              </select>
+              <label class="label">Password</label>
+              <input class="input" type="password" id="employeePasswordInput" />
+              ${UI.loginError ? `<p class="error-text">${esc(UI.loginError)}</p>` : ""}
+              <button type="submit" class="btn btn-primary btn-full">Log in</button>
+              ${EMPLOYEES.length === 0 ? `<p class="hint-text">No employee accounts yet — ask your boss to create one.</p>` : ""}
+            </form>
+          `}
+        </div>
+      </div>
+      <p class="hint-text" style="text-align:center;margin-top:14px;">
+        <span class="sync-dot ${CONNECTED ? "" : "offline"}"></span>${CONNECTED ? "Connected — live sync on" : "Connection issue — check internet"}
+      </p>
+    </div>
+  </div>`;
+}
+
+/* ============================= TOPBAR ============================= */
+
+function topbarHTML(subtitle, rightHTML) {
+  return `
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="row gap-2">
+        <div class="logo-box">📞</div>
+        <div>
+          <div class="brand">Ringline</div>
+          <div class="subtitle">${esc(subtitle)}</div>
+        </div>
+      </div>
+      <div class="row gap-2">
+        ${rightHTML || ""}
+        <button class="btn btn-ghost-dark btn-sm" data-action="logout">🚪 Log out</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================= LEAD CARD ============================= */
+
+function daysBadgeHTML(lead) {
+  const overdue = needsCallToday(lead);
+  const d = daysSince(lead.lastCallDate);
+  if (lead.status === "Won") return `<span class="badge badge-mono badge-green">✅ Won</span>`;
+  if (!overdue) return `<span class="badge badge-mono badge-green">On track</span>`;
+  return `<span class="badge badge-mono badge-red">${d === null ? "Never called" : d + "d overdue"}</span>`;
+}
+
+function statusOptionsHTML(current) {
+  return STATUSES.map(s => `<option value="${s}" ${s === current ? "selected" : ""}>${s}</option>`).join("");
+}
+function frequencyOptionsHTML(current) {
+  return FREQUENCIES.map(f => `<option value="${f}" ${f === current ? "selected" : ""}>${FREQUENCY_LABELS[f]}</option>`).join("");
+}
+
+function visitFormHTML(lead) {
+  const v = getVisit(lead);
+  return `
+  <div class="inline-visit-form">
+    <div class="form-grid">
+      <div><label class="label">Visit date</label><input class="input" type="date" id="visitDateInput_${lead.id}" value="${esc(v.date || "")}" /></div>
+      <div><label class="label">Location link (Google Maps, etc.)</label><input class="input" id="visitLinkInput_${lead.id}" placeholder="https://maps.google.com/…" value="${esc(v.locationLink || "")}" /></div>
+    </div>
+    <div class="row gap-2" style="margin-top:10px;">
+      <button class="btn btn-primary btn-sm" data-action="save-visit" data-id="${lead.id}">Save visit</button>
+      ${v.enabled ? `<button class="btn btn-gray btn-sm" data-action="remove-visit" data-id="${lead.id}">Remove visit</button>` : ""}
+      <button class="btn btn-ghost btn-sm" data-action="cancel-visit-form">Cancel</button>
+    </div>
+  </div>`;
+}
+
+function noteFormHTML(lead) {
+  const resolving = !!lead.urgent;
+  return `
+  <div class="inline-visit-form">
+    <label class="label">${resolving ? "Note on this call (optional)" : "Add a note for this lead"}</label>
+    <textarea class="input" id="bossNoteInput_${lead.id}" rows="2" placeholder="${resolving ? "What happened on the call…" : "Add a note the employee will see…"}"></textarea>
+    <div class="row gap-2" style="margin-top:10px;">
+      <button class="btn btn-primary btn-sm" data-action="save-boss-note" data-id="${lead.id}">${resolving ? "✅ Mark handled & save" : "Save note"}</button>
+      <button class="btn btn-ghost btn-sm" data-action="cancel-note-form">Cancel</button>
+    </div>
+  </div>`;
+}
+
+function bossNotesHTML(lead) {
+  const notes = getBossNotes(lead);
+  if (notes.length === 0) return "";
+  return `<div class="stack" style="margin-top:8px;">${notes.slice().reverse().map(n => `
+    <div style="background:#eff6ff;border-radius:8px;padding:8px 10px;font-size:13px;color:#1e3a5f;">
+      <div style="font-weight:700;font-size:11px;color:#3b82f6;margin-bottom:2px;">💬 Boss note · ${esc(formatNoteWhen(n.createdAt))}</div>
+      ${esc(n.text)}
+    </div>`).join("")}</div>`;
+}
+
+function leadCardHTML(lead, opts) {
+  const isBoss = !!opts.isBoss;
+  const overdue = needsCallToday(lead);
+  const visit = getVisit(lead);
+  const visitToday = isVisitToday(lead);
+  const tabClass = STATUS_TAB_CLASS[lead.status] || "tab-new";
+  const cardClasses = ["lead-card"];
+  if (overdue && lead.status !== "Won") cardClasses.push("overdue");
+  if (lead.urgent) cardClasses.push("urgent");
+  else if (visitToday) cardClasses.push("visit-today");
+
+  const visitBadge = visit.enabled
+    ? `<span class="badge ${visitToday ? "badge-blue" : "badge-gray"}">🗓️ ${visitToday ? "Visit today" : "Visit " + esc(visit.date || "")}</span>`
+    : "";
+  const visitLinkBtn = visit.enabled && visit.locationLink
+    ? `<a class="btn btn-blue btn-sm" href="${esc(visit.locationLink)}" target="_blank" rel="noopener">📍 Open location</a>`
+    : "";
+
+  return `
+  <div class="${cardClasses.join(" ")}">
+    <div class="lead-tab ${tabClass}"></div>
+    <div class="lead-body">
+      <div class="row-between">
+        <div>
+          <div class="row gap-1 flex-wrap">
+            <span class="lead-title">🏢 ${esc(lead.businessName)}</span>
+            ${lead.urgent ? `<span class="badge badge-amber">🛡️ ${isBoss ? "Needs your call" : "Flagged for boss"}</span>` : ""}
+            ${visitBadge}
+            ${isBoss ? `<span class="badge badge-gray">👤 ${esc(opts.employeeName || "")}</span>` : ""}
+          </div>
+          <div class="lead-meta">
+            <span>📍 ${esc(lead.city) || "—"}</span>
+            <span class="mono">📞 ${esc(lead.phone) || "—"}</span>
+          </div>
+        </div>
+        ${daysBadgeHTML(lead)}
+      </div>
+      ${lead.notes ? `<div class="lead-notes">${esc(lead.notes)}</div>` : ""}
+      ${bossNotesHTML(lead)}
+      <div class="lead-actions">
+        <select class="status-select status-${lead.status}" data-action="change-status" data-id="${lead.id}">
+          ${statusOptionsHTML(lead.status)}
+        </select>
+        ${!isBoss ? `
+          <select class="freq-select" data-action="change-frequency" data-id="${lead.id}" title="Follow-up frequency">
+            ${frequencyOptionsHTML(getFrequency(lead))}
+          </select>
+        ` : `<span class="badge badge-gray">🔁 ${FREQUENCY_LABELS[getFrequency(lead)]}</span>`}
+        ${!isBoss && lead.status !== "Won" ? `<button class="btn btn-primary btn-sm" data-action="log-call" data-id="${lead.id}">📞 Log call today</button>` : ""}
+        ${!isBoss ? `<button class="btn btn-ghost btn-sm" data-action="edit-lead" data-id="${lead.id}">✏️ Edit</button>` : ""}
+        ${!isBoss ? `<button class="btn ${lead.urgent ? "btn-amber" : "btn-gray"} btn-sm" data-action="toggle-urgent" data-id="${lead.id}">🛡️ ${lead.urgent ? "Unflag for boss" : "Flag for boss"}</button>` : ""}
+        <button class="btn btn-gray btn-sm" data-action="toggle-visit-form" data-id="${lead.id}">🗓️ ${visit.enabled ? "Edit visit" : "Add visit"}</button>
+        ${visitLinkBtn}
+        ${isBoss ? `<button class="btn ${lead.urgent ? "btn-amber" : "btn-gray"} btn-sm" data-action="toggle-note-form" data-id="${lead.id}">${lead.urgent ? "✅ Mark handled" : "📝 Add note"}</button>` : ""}
+      </div>
+      ${UI.editingVisitId === lead.id ? visitFormHTML(lead) : ""}
+      ${isBoss && UI.editingNoteId === lead.id ? noteFormHTML(lead) : ""}
+    </div>
+  </div>`;
+}
+
+function leadFormHTML(lead) {
+  const v = lead || { businessName: "", city: "", phone: "", notes: "", urgent: false, followUpFrequency: "daily" };
+  return `
+  <form class="form-card stack" id="leadForm" data-editing-id="${lead ? lead.id : ""}">
+    <div class="form-grid">
+      <div><input class="input" id="leadBusinessName" placeholder="Business name" value="${esc(v.businessName)}" autofocus /></div>
+      <div><input class="input" id="leadCity" placeholder="City" value="${esc(v.city)}" /></div>
+      <div><input class="input mono" id="leadPhone" placeholder="Phone number" value="${esc(v.phone)}" /></div>
+    </div>
+    <textarea class="input" id="leadNotes" placeholder="Notes" rows="2">${esc(v.notes)}</textarea>
+    <div class="form-grid">
+      <div>
+        <label class="label">Follow-up reminder</label>
+        <select class="input" id="leadFrequency">
+          ${frequencyOptionsHTML(v.followUpFrequency || "daily")}
+        </select>
+      </div>
+      <div class="row" style="align-items:center;height:100%;">
+        <label class="checkbox-row" style="margin-top:20px;">
+          <input type="checkbox" id="leadUrgentCheckbox" ${v.urgent ? "checked" : ""} />
+          🛡️ Flag for boss (needs urgent call)
+        </label>
+      </div>
+    </div>
+    <div class="row gap-2">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <button type="button" class="btn btn-ghost" data-action="cancel-lead-form">Cancel</button>
+    </div>
+  </form>`;
+}
+
+/* ============================= EMPLOYEE DASHBOARD ============================= */
+
+function sortLeads(list) {
+  return [...list].sort((a, b) => {
+    if (a.urgent !== b.urgent) return a.urgent ? -1 : 1;
+    const av = isVisitToday(a), bv = isVisitToday(b);
+    if (av !== bv) return av ? -1 : 1;
+    const ao = needsCallToday(a) && a.status !== "Won";
+    const bo = needsCallToday(b) && b.status !== "Won";
+    if (ao !== bo) return ao ? -1 : 1;
+    return (b.createdAt || "").localeCompare(a.createdAt || "");
+  });
+}
+
+function filteredEmployeeLeads() {
+  const q = UI.employeeSearch.toLowerCase();
+  const mine = LEADS.filter(l => l.employeeId === SESSION.id);
+  return sortLeads(mine.filter(l => !q || l.businessName.toLowerCase().includes(q) || (l.city || "").toLowerCase().includes(q)));
+}
+
+function employeeLeadListHTML() {
+  const sorted = filteredEmployeeLeads();
+  if (sorted.length === 0) return `<div class="empty-state">No leads yet. Add your first one to start your call list.</div>`;
+  return `<div class="stack">${sorted.map(lead => {
+    if (UI.editingLeadId === lead.id) return leadFormHTML(lead);
+    return leadCardHTML(lead, { isBoss: false });
+  }).join("")}</div>`;
+}
+
+function employeeDashboardHTML() {
+  const mine = LEADS.filter(l => l.employeeId === SESSION.id);
+  const overdueCount = mine.filter(l => needsCallToday(l)).length;
+  return `
+  ${topbarHTML("Employee — " + SESSION.name)}
+  <div class="max-w" style="padding-top:24px;padding-bottom:40px;">
+    <div class="row-between" style="margin-bottom:16px;">
+      <div>
+        <h1 style="margin:0;font-size:22px;font-weight:800;">My leads</h1>
+        <p style="margin:4px 0 0;font-size:13px;color:#64748b;">${mine.length} total · <span style="color:#dc2626;font-weight:700;">${overdueCount} need a call today</span></p>
+      </div>
+      <button class="btn btn-primary" data-action="toggle-add-lead-form">➕ Add lead</button>
+    </div>
+    <div class="row gap-2" style="margin-bottom:16px;">
+      <button class="btn btn-gray btn-sm" data-action="export-my-leads">⬇️ Backup my leads</button>
+      <span class="hint-text"><span class="sync-dot ${CONNECTED ? "" : "offline"}"></span>${CONNECTED ? "Live" : "Offline"}</span>
+    </div>
+    <div id="addLeadFormContainer">${UI.showAddLeadForm && !UI.editingLeadId ? leadFormHTML(null) : ""}</div>
+    <div style="max-width:320px;margin-bottom:16px;">
+      <input class="input" id="employeeSearchInput" placeholder="🔍 Search by business or city" value="${esc(UI.employeeSearch)}" />
+    </div>
+    <div id="employeeLeadListContainer">${employeeLeadListHTML()}</div>
+  </div>`;
+}
+
+/* ============================= BOSS DASHBOARD ============================= */
+
+function employeeNameById(id) {
+  const e = EMPLOYEES.find(x => x.id === id);
+  return e ? e.name : "Unknown";
+}
+
+function filteredBossLeads() {
+  const q = UI.bossSearch.toLowerCase();
+  const base = LEADS
+    .filter(l => UI.empFilter === "all" || l.employeeId === UI.empFilter)
+    .filter(l => UI.statusFilter === "all" || l.status === UI.statusFilter)
+    .filter(l => !q || l.businessName.toLowerCase().includes(q) || (l.city || "").toLowerCase().includes(q));
+  return sortLeads(base);
+}
+
+function bossLeadListHTML() {
+  const urgentLeads = sortLeads(LEADS.filter(l => l.urgent));
+  const list = UI.bossTab === "urgent" ? urgentLeads : filteredBossLeads();
+  if (list.length === 0) return `<div class="empty-state">Nothing here right now.</div>`;
+  return `<div class="stack">${list.map(lead => leadCardHTML(lead, { isBoss: true, employeeName: employeeNameById(lead.employeeId) })).join("")}</div>`;
+}
+
+function employeesTabHTML() {
+  const rows = EMPLOYEES.map(e => {
+    const empLeads = LEADS.filter(l => l.employeeId === e.id);
+    const empOverdue = empLeads.filter(l => needsCallToday(l)).length;
+    return `
+    <div class="emp-card">
+      <div style="font-weight:800;">👤 ${esc(e.name)}</div>
+      <div style="font-size:13px;color:#64748b;margin-top:4px;">Username: <span class="mono">${esc(e.username)}</span> · Password: <span class="mono">${esc(e.password)}</span></div>
+      <div style="font-size:13px;margin-top:8px;">${empLeads.length} leads · <span style="color:#dc2626;font-weight:700;">${empOverdue} overdue</span></div>
+    </div>`;
+  }).join("");
+  return `
+  <div class="stack">
+    <div class="row-between">
+      <h2 style="margin:0;font-size:17px;font-weight:800;">Employee accounts</h2>
+      <button class="btn btn-primary btn-sm" data-action="toggle-add-employee">➕ New employee</button>
+    </div>
+    <div id="addEmployeeFormContainer">${UI.showAddEmployee ? addEmployeeFormHTML() : ""}</div>
+    <div class="emp-grid">${rows}</div>
+    ${EMPLOYEES.length === 0 && !UI.showAddEmployee ? `<p class="hint-text">No employees yet. Create one to share their login.</p>` : ""}
+  </div>`;
+}
+
+function addEmployeeFormHTML() {
+  return `
+  <form class="form-card" id="addEmployeeForm">
+    <div class="form-grid-3">
+      <div><label class="label">Name</label><input class="input" id="newEmpName" /></div>
+      <div><label class="label">Username</label><input class="input mono" id="newEmpUsername" /></div>
+      <div><label class="label">Password</label><input class="input mono" id="newEmpPassword" /></div>
+    </div>
+    <div class="row gap-2" style="margin-top:12px;">
+      <button type="submit" class="btn btn-primary">Create account</button>
+      <button type="button" class="btn btn-ghost" data-action="cancel-add-employee">Cancel</button>
+    </div>
+  </form>`;
+}
+
+function backupTabHTML() {
+  return `
+  <div class="stack">
+    <div class="form-card">
+      <h3 style="margin-top:0;margin-bottom:6px;">⬇️ Download backup</h3>
+      <p class="hint-text" style="margin-bottom:14px;">Saves every employee account and every lead to a file on this computer.</p>
+      <button class="btn btn-primary" data-action="export-backup">⬇️ Download backup file</button>
+    </div>
+    <div class="form-card">
+      <h3 style="margin-top:0;margin-bottom:6px;">⬆️ Restore from backup</h3>
+      <p class="hint-text" style="margin-bottom:14px;">Replaces everything in the shared database with what's in the backup file, for everyone. You'll be asked to confirm first.</p>
+      <input type="file" id="restoreFileInput" accept="application/json,.json" class="hidden" />
+      <button class="btn btn-gray" data-action="trigger-restore">⬆️ Choose backup file to restore</button>
+    </div>
+  </div>`;
+}
+
+function leadsFilterBarHTML() {
+  const empOptions = EMPLOYEES.map(e => `<option value="${esc(e.id)}" ${UI.empFilter === e.id ? "selected" : ""}>${esc(e.name)}</option>`).join("");
+  const statusOptions = STATUSES.map(s => `<option value="${s}" ${UI.statusFilter === s ? "selected" : ""}>${s}</option>`).join("");
+  return `
+  <div class="row gap-2 flex-wrap" style="margin-bottom:16px;">
+    <input class="input" style="max-width:220px;" id="bossSearchInput" placeholder="🔍 Search" value="${esc(UI.bossSearch)}" />
+    <select class="input" style="max-width:200px;" id="empFilterSelect">
+      <option value="all">All employees</option>
+      ${empOptions}
+    </select>
+    <select class="input" style="max-width:200px;" id="statusFilterSelect">
+      <option value="all">All statuses</option>
+      ${statusOptions}
+    </select>
+  </div>`;
+}
+
+function bossDashboardHTML() {
+  const urgentLeads = LEADS.filter(l => l.urgent);
+  const overdueCount = LEADS.filter(l => needsCallToday(l)).length;
+  return `
+  ${topbarHTML("Boss view — all employees", `<button class="btn btn-ghost-dark btn-sm" data-action="open-password-modal">🔑 Password</button>`)}
+  <div class="max-w" style="padding-top:24px;padding-bottom:40px;">
+    <p class="hint-text" style="margin-bottom:14px;"><span class="sync-dot ${CONNECTED ? "" : "offline"}"></span>${CONNECTED ? "Connected — everyone sees live updates" : "Connection issue — check internet"}</p>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-label">Employees</div><div class="stat-value">${EMPLOYEES.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Urgent leads</div><div class="stat-value" style="color:#92400e;">${urgentLeads.length}</div></div>
+      <div class="stat-card"><div class="stat-label">Need a call today</div><div class="stat-value" style="color:#dc2626;">${overdueCount}</div></div>
+    </div>
+    <div class="pill-tabs">
+      <button class="pill-tab ${UI.bossTab === "leads" ? "active" : ""}" data-action="set-boss-tab" data-tab="leads">All leads</button>
+      <button class="pill-tab ${UI.bossTab === "urgent" ? "active" : ""}" data-action="set-boss-tab" data-tab="urgent">Urgent (${urgentLeads.length})</button>
+      <button class="pill-tab ${UI.bossTab === "employees" ? "active" : ""}" data-action="set-boss-tab" data-tab="employees">Employees</button>
+      <button class="pill-tab ${UI.bossTab === "backup" ? "active" : ""}" data-action="set-boss-tab" data-tab="backup">Backup</button>
+    </div>
+    ${UI.bossTab === "employees" ? employeesTabHTML() : UI.bossTab === "backup" ? backupTabHTML() : `
+      <div>
+        ${UI.bossTab === "leads" ? leadsFilterBarHTML() : ""}
+        <div id="bossLeadListContainer">${bossLeadListHTML()}</div>
+      </div>
+    `}
+  </div>
+  ${UI.showPasswordModal ? passwordModalHTML() : ""}`;
+}
+
+function passwordModalHTML() {
+  return `
+  <div class="modal-overlay" data-action="close-password-modal-bg">
+    <div class="modal-box" onclick="event.stopPropagation()">
+      <div class="row-between" style="margin-bottom:12px;">
+        <h3 style="margin:0;font-weight:800;">Change boss password</h3>
+        <button class="btn-ghost" style="background:none;border:none;font-size:16px;" data-action="close-password-modal">✕</button>
+      </div>
+      <input class="input" type="password" id="newBossPassword" placeholder="New password" autofocus style="margin-bottom:12px;" />
+      <button class="btn btn-primary btn-full" data-action="save-password">Save</button>
+    </div>
+  </div>`;
+}
+
+/* ============================= EVENT HANDLING ============================= */
+
+document.addEventListener("submit", async function (e) {
+  if (e.target.id === "bossLoginForm") {
+    e.preventDefault();
+    const val = document.getElementById("bossPasswordInput").value;
+    if (val === BOSS_PASSWORD) { SESSION = { role: "boss" }; UI.loginError = ""; }
+    else { UI.loginError = "Wrong password."; }
+    render();
+  }
+  if (e.target.id === "employeeLoginForm") {
+    e.preventDefault();
+    const empId = document.getElementById("employeeSelect").value;
+    const pwd = document.getElementById("employeePasswordInput").value;
+    const emp = EMPLOYEES.find(x => x.id === empId);
+    if (!emp) { UI.loginError = "Pick your name."; }
+    else if (emp.password === pwd) { SESSION = { role: "employee", id: emp.id, name: emp.name }; UI.loginError = ""; }
+    else { UI.loginError = "Wrong password."; }
+    render();
+  }
+  if (e.target.id === "leadForm") {
+    e.preventDefault();
+    const editingId = e.target.getAttribute("data-editing-id");
+    const form = {
+      businessName: document.getElementById("leadBusinessName").value.trim(),
+      city: document.getElementById("leadCity").value.trim(),
+      phone: document.getElementById("leadPhone").value.trim(),
+      notes: document.getElementById("leadNotes").value.trim(),
+      followUpFrequency: document.getElementById("leadFrequency").value,
+      urgent: document.getElementById("leadUrgentCheckbox").checked,
+    };
+    if (!form.businessName) return;
+    try {
+      if (editingId) {
+        await updateLeadRemote(editingId, form);
+        UI.editingLeadId = null;
+      } else {
+        await addLeadRemote(SESSION.id, form);
+        UI.showAddLeadForm = false;
+      }
+    } catch (err) { console.error(err); alert("Couldn't save — check your internet connection."); }
+    render();
+  }
+  if (e.target.id === "addEmployeeForm") {
+    e.preventDefault();
+    const name = document.getElementById("newEmpName").value.trim();
+    const username = document.getElementById("newEmpUsername").value.trim();
+    const password = document.getElementById("newEmpPassword").value.trim();
+    if (!name || !username || !password) return;
+    try {
+      await addEmployeeRemote(name, username, password);
+      UI.showAddEmployee = false;
+    } catch (err) { console.error(err); alert("Couldn't save — check your internet connection."); }
+    render();
+  }
+});
+
+document.addEventListener("click", async function (e) {
+  const el = e.target.closest("[data-action]");
+  if (!el) return;
+  const action = el.getAttribute("data-action");
+  const id = el.getAttribute("data-id");
+
+  if (action === "set-login-tab") { UI.loginTab = el.getAttribute("data-tab"); UI.loginError = ""; render(); }
+  if (action === "logout") { SESSION = null; UI = { ...UI, bossTab: "leads", editingLeadId: null, editingVisitId: null, showAddLeadForm: false, showAddEmployee: false, employeeSearch: "", bossSearch: "" }; render(); }
+  if (action === "set-boss-tab") { UI.bossTab = el.getAttribute("data-tab"); render(); }
+  if (action === "toggle-add-lead-form") { UI.showAddLeadForm = !UI.showAddLeadForm; UI.editingLeadId = null; render(); }
+  if (action === "cancel-lead-form") { UI.showAddLeadForm = false; UI.editingLeadId = null; render(); }
+  if (action === "toggle-add-employee") { UI.showAddEmployee = !UI.showAddEmployee; render(); }
+  if (action === "cancel-add-employee") { UI.showAddEmployee = false; render(); }
+  if (action === "edit-lead") { UI.editingLeadId = id; UI.showAddLeadForm = false; render(); }
+  if (action === "log-call") { try { await updateLeadRemote(id, { lastCallDate: todayStr() }); } catch (err) { console.error(err); } render(); }
+  if (action === "toggle-urgent") {
+    const lead = LEADS.find(l => l.id === id);
+    if (lead) { try { await updateLeadRemote(id, { urgent: !lead.urgent }); } catch (err) { console.error(err); } }
+    render();
+  }
+  if (action === "toggle-visit-form") { UI.editingVisitId = (UI.editingVisitId === id ? null : id); render(); }
+  if (action === "cancel-visit-form") { UI.editingVisitId = null; render(); }
+  if (action === "toggle-note-form") { UI.editingNoteId = (UI.editingNoteId === id ? null : id); render(); }
+  if (action === "cancel-note-form") { UI.editingNoteId = null; render(); }
+  if (action === "save-boss-note") {
+    const textEl = document.getElementById("bossNoteInput_" + id);
+    const text = textEl ? textEl.value.trim() : "";
+    const lead = LEADS.find(l => l.id === id);
+    const patch = {};
+    if (text) {
+      const existing = lead ? getBossNotes(lead) : [];
+      patch.bossNotes = [...existing, { id: uid(), text, createdAt: new Date().toISOString() }];
+    }
+    if (lead && lead.urgent) patch.urgent = false;
+    UI.editingNoteId = null;
+    if (Object.keys(patch).length > 0) {
+      try { await updateLeadRemote(id, patch); } catch (err) { console.error(err); alert("Couldn't save — check your internet connection."); }
+    }
+    render();
+  }
+  if (action === "save-visit") {
+    const dateEl = document.getElementById("visitDateInput_" + id);
+    const linkEl = document.getElementById("visitLinkInput_" + id);
+    const date = dateEl ? dateEl.value : "";
+    const link = linkEl ? linkEl.value.trim() : "";
+    try { await updateLeadRemote(id, { visit: { enabled: true, date, locationLink: link } }); } catch (err) { console.error(err); }
+    UI.editingVisitId = null;
+    render();
+  }
+  if (action === "remove-visit") {
+    try { await updateLeadRemote(id, { visit: { enabled: false, date: "", locationLink: "" } }); } catch (err) { console.error(err); }
+    UI.editingVisitId = null;
+    render();
+  }
+  if (action === "open-password-modal") { UI.showPasswordModal = true; render(); }
+  if (action === "close-password-modal" || action === "close-password-modal-bg") { UI.showPasswordModal = false; render(); }
+  if (action === "save-password") {
+    const val = document.getElementById("newBossPassword").value.trim();
+    if (val) { try { await setBossPasswordRemote(val); } catch (err) { console.error(err); } UI.showPasswordModal = false; render(); }
+  }
+  if (action === "export-backup") {
+    const data = { type: "ringline-full-backup", exportedAt: new Date().toISOString(), employees: EMPLOYEES, leads: LEADS, bossPassword: BOSS_PASSWORD };
+    downloadJSON("ringline-backup-" + todayStr() + ".json", data);
+  }
+  if (action === "trigger-restore") { document.getElementById("restoreFileInput").click(); }
+  if (action === "export-my-leads") {
+    const mine = LEADS.filter(l => l.employeeId === SESSION.id);
+    const data = { type: "ringline-employee-leads-backup", exportedAt: new Date().toISOString(), employeeName: SESSION.name, leads: mine };
+    downloadJSON("ringline-" + SESSION.name.replace(/\s+/g, "-").toLowerCase() + "-leads-" + todayStr() + ".json", data);
+  }
+});
+
+document.addEventListener("change", async function (e) {
+  const action = e.target.getAttribute && e.target.getAttribute("data-action");
+  if (action === "change-status") {
+    const id = e.target.getAttribute("data-id");
+    try { await updateLeadRemote(id, { status: e.target.value }); } catch (err) { console.error(err); }
+    render();
+  }
+  if (action === "change-frequency") {
+    const id = e.target.getAttribute("data-id");
+    try { await updateLeadRemote(id, { followUpFrequency: e.target.value }); } catch (err) { console.error(err); }
+    render();
+  }
+  if (e.target.id === "empFilterSelect") { UI.empFilter = e.target.value; render(); }
+  if (e.target.id === "statusFilterSelect") { UI.statusFilter = e.target.value; render(); }
+
+  if (e.target.id === "restoreFileInput" && e.target.files && e.target.files[0]) {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+    reader.onload = async function () {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (!parsed || !Array.isArray(parsed.employees) || !Array.isArray(parsed.leads)) {
+          alert("This doesn't look like a valid Ringline backup file.");
+          return;
+        }
+        const confirmed = confirm(
+          "This will REPLACE all current employees and leads for EVERYONE using this app (" +
+          parsed.employees.length + " employees, " + parsed.leads.length + " leads). This cannot be undone. Continue?"
+        );
+        if (!confirmed) return;
+        await restoreBackupRemote(parsed);
+        alert("Backup restored successfully.");
+      } catch (err) {
+        console.error("Restore failed", err);
+        alert("Couldn't restore that file — make sure it's an unmodified Ringline backup file, and check your internet connection.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  }
+});
+
+document.addEventListener("input", function (e) {
+  if (e.target.id === "employeeSearchInput") {
+    UI.employeeSearch = e.target.value;
+    const c = document.getElementById("employeeLeadListContainer");
+    if (c) c.innerHTML = employeeLeadListHTML();
+  }
+  if (e.target.id === "bossSearchInput") {
+    UI.bossSearch = e.target.value;
+    const c = document.getElementById("bossLeadListContainer");
+    if (c) c.innerHTML = bossLeadListHTML();
+  }
+});
+
+/* ============================= INIT ============================= */
+
+render();
+</script>
+</body>
+</html>

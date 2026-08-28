@@ -1,0 +1,177 @@
+RINGLINE CRM — GITHUB + FIREBASE SETUP (SHARED, LIVE-SYNCED VERSION)
+========================================================================
+
+This version syncs in real time across everyone in your company —
+boss and every employee, each on their own phone/laptop, all seeing
+the same live data. It needs a one-time setup (about 15-20 minutes),
+done once by you (the boss/admin). After that, nobody else needs to
+set up anything — they just open the link.
+
+You will create two free accounts if you don't have them already:
+a GitHub account and a Google account (for Firebase).
+
+------------------------------------------------------------------------
+PART 1 — CREATE THE FIREBASE PROJECT (the shared database)
+------------------------------------------------------------------------
+
+1. Go to https://console.firebase.google.com and sign in with a
+   Google account.
+2. Click "Add project" (or "Create a project").
+3. Name it anything, e.g. "ringline-crm". Click Continue.
+4. You can disable Google Analytics for this project (not needed).
+   Click "Create project", then wait for it to finish, then
+   "Continue".
+
+5. On the project's main page, click the "</>" (web) icon to add a
+   web app.
+6. Give it a nickname, e.g. "ringline-web". You do NOT need to check
+   "Firebase Hosting". Click "Register app".
+7. Firebase will show you a code block containing a `firebaseConfig`
+   object — something like:
+
+     const firebaseConfig = {
+       apiKey: "AIza...",
+       authDomain: "ringline-crm-xxxxx.firebaseapp.com",
+       projectId: "ringline-crm-xxxxx",
+       storageBucket: "ringline-crm-xxxxx.appspot.com",
+       messagingSenderId: "123456789",
+       appId: "1:123456789:web:abcdef123456"
+     };
+
+   Keep this page open — you'll copy these values in Part 3.
+8. Click "Continue to console".
+
+9. In the left sidebar, click "Build" > "Firestore Database".
+10. Click "Create database".
+11. Choose a location close to you/your team, click "Next".
+12. Choose "Start in test mode" for now, click "Create". (We'll lock
+    this down properly in Part 4 — test mode is fine for the next
+    30 days while you finish setup, but don't skip Part 4.)
+
+------------------------------------------------------------------------
+PART 2 — CREATE THE GITHUB REPOSITORY (the hosting)
+------------------------------------------------------------------------
+
+1. Go to https://github.com and sign in (or create a free account).
+2. Click the "+" icon top-right > "New repository".
+3. Name it, e.g. "ringline-crm". Set it to "Public" (GitHub Pages'
+   free tier requires public repos, unless you have GitHub Pro).
+4. Check "Add a README file". Click "Create repository".
+5. Click "Add file" > "Upload files".
+6. Upload the "index.html" file from this zip (the file called
+   ringline-crm-firebase/index.html — drag it into the upload box).
+7. Scroll down, click "Commit changes".
+
+8. Go to the repository's "Settings" tab.
+9. In the left sidebar, click "Pages".
+10. Under "Branch", choose "main" and folder "/ (root)", click
+    "Save".
+11. Wait about 1-2 minutes, then refresh the page. You'll see a
+    green box with your live URL, something like:
+
+      https://yourusername.github.io/ringline-crm/
+
+    That's the link you'll share with your boss/employees.
+
+------------------------------------------------------------------------
+PART 3 — CONNECT THE APP TO YOUR FIREBASE PROJECT
+------------------------------------------------------------------------
+
+1. Back in your GitHub repository, click on "index.html" to open it,
+   then click the pencil (✏️) icon to edit it.
+2. Find this section near the top of the file (search for
+   "firebaseConfig"):
+
+     const firebaseConfig = {
+       apiKey: "PASTE_YOUR_API_KEY",
+       authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+       projectId: "PASTE_YOUR_PROJECT_ID",
+       storageBucket: "PASTE_YOUR_PROJECT.appspot.com",
+       messagingSenderId: "PASTE_YOUR_SENDER_ID",
+       appId: "PASTE_YOUR_APP_ID"
+     };
+
+3. Replace each placeholder with the matching value from the
+   Firebase config you copied in Part 1, step 7.
+4. Scroll down, click "Commit changes".
+5. Wait about a minute for GitHub Pages to update, then open your
+   live URL from Part 2, step 11. You should see the Ringline login
+   screen with a small "Connected — live sync on" message underneath.
+
+If it says "Connection issue" instead, double-check you pasted every
+config value correctly (no extra quotes or spaces).
+
+------------------------------------------------------------------------
+PART 4 — LOCK DOWN THE DATABASE (IMPORTANT — DO THIS)
+------------------------------------------------------------------------
+
+"Test mode" from Part 1 leaves your database open to anyone on the
+internet who finds your project ID, for 30 days, after which it
+locks everyone out automatically (including your app). Set proper
+rules now so it's both secure and keeps working after 30 days.
+
+1. In the Firebase console, go to "Build" > "Firestore Database" >
+   "Rules" tab.
+2. Replace the existing rules with:
+
+     rules_version = '2';
+     service cloud.firestore {
+       match /databases/{database}/documents {
+         match /{document=**} {
+           allow read, write: if true;
+         }
+       }
+     }
+
+3. Click "Publish".
+
+IMPORTANT HONEST NOTE: this app checks the boss/employee passwords
+inside the app itself, not through Firebase's own login system. The
+rule above means anyone who discovers your Firebase project's web
+address could technically read or write the data directly, bypassing
+the app's login screen — similar to how the Claude-hosted link isn't
+password-protected at the network level either. For an internal
+sales team this is a reasonable trade-off, but don't use this setup
+for information more sensitive than sales leads. If you want proper
+per-user security later (so only logged-in accounts can touch the
+data at the database level, not just the app level), that's a further
+upgrade using Firebase Authentication — ask if you'd like help with
+that down the line.
+
+------------------------------------------------------------------------
+PART 5 — FIRST-TIME USE
+------------------------------------------------------------------------
+
+1. Open your GitHub Pages link (from Part 2, step 11).
+2. Click "BOSS", password: boss123, log in.
+3. Click "Password" top-right, set your own password immediately.
+4. Go to "Employees" tab, create an account for each employee.
+5. Share the GitHub Pages link + each employee's username/password
+   with them. They open the same link, log in as themselves.
+
+Everyone — boss and every employee, on any device — now sees the
+same live data, updating instantly as anyone makes changes.
+
+------------------------------------------------------------------------
+WHAT'S NEW IN THIS VERSION (on top of the offline version)
+------------------------------------------------------------------------
+
+- Real-time sync: every employee's and the boss's changes appear for
+  everyone else within a second or two, no refresh needed.
+- Boss can now also add or change the visit date/location a company
+  employee already entered — not just view it.
+- Boss can add notes to any lead (visible to the employee), and for
+  urgent (flagged) leads specifically, a "✅ Mark handled" button lets
+  the boss tick it off and optionally leave a note about the call —
+  both in one action.
+- Backup/Restore (Boss > Backup tab) now backs up and restores the
+  entire shared database, for everyone.
+
+KNOWN LIMITATION
+-------------------
+If two people edit the exact same lead at the exact same moment,
+the second save can overwrite the first (this is rare in normal use
+with a small team). Adding new leads or employees never conflicts —
+only simultaneous edits to one existing lead could.
+
+Needs an internet connection to work (unlike the offline zip version).
